@@ -23,6 +23,7 @@ const app = express();
 const allowedOrigins = [
   'https://lusuijie.com.cn',
   'http://lusuijie.com.cn',
+  'https://woshidashuaibi-lsj.github.io',
   'http://localhost:3000',
   'http://localhost:3001',
   'http://localhost:3002',

@@ -35,7 +35,7 @@ jobs:
         run: npm run export
         env:
           NEXT_PUBLIC_SITE_URL: https://woshidashuaibi-lsj.github.io/lusuijie-blog
-          NEXT_PUBLIC_API_BASE: ""
+          NEXT_PUBLIC_API_BASE: https://qualify-copyrights-compared-dialogue.trycloudflare.com
 
       - name: Disable Jekyll
         run: touch out/.nojekyll
