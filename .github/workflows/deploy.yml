@@ -36,6 +36,8 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://woshidashuaibi-lsj.github.io/lusuijie-blog
           NEXT_PUBLIC_API_BASE: https://qualify-copyrights-compared-dialogue.trycloudflare.com
+          NEXT_PUBLIC_SUPABASE_URL: https://agbdozpahhxjcywtoorw.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnYmRvenBhaGh4amN5d3Rvb3J3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5Mzc4MjQsImV4cCI6MjA5MDUxMzgyNH0.Sex7Tz8ROuWeHuSzMYA1WsLG20huglSapQdBs9tSBOA
 
       - name: Disable Jekyll
         run: touch out/.nojekyll

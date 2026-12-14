@@ -324,35 +324,28 @@ function getPool(): Pool {
   return new Pool({ connectionString, ssl: { rejectUnauthorized: false } });
 }
 
-function cosineSimilarity(a: number[], b: number[]): number {
-  let dot = 0, na = 0, nb = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    na += a[i] * a[i];
-    nb += b[i] * b[i];
-  }
-  return dot / (Math.sqrt(na) * Math.sqrt(nb));
-}
-
 async function retrieveTopK(pool: Pool, bookSlug: string, questionVector: number[]) {
+  // 只把最相关的几段传回广州。整表向量从孟买一次拉回会超时。
   const result = await pool.query(
-    'SELECT id, content, metadata, embedding FROM rag_documents WHERE collection = $1',
-    [bookSlug]
+    `SELECT content,
+            COALESCE(metadata->>'chapterTitle', '未知章节') AS "chapterTitle",
+            (
+              SELECT SUM(e * q) / NULLIF(SQRT(SUM(e * e)) * SQRT(SUM(q * q)), 0)
+              FROM unnest(embedding) WITH ORDINALITY AS ev(e, i)
+              JOIN unnest($2::float8[]) WITH ORDINALITY AS qv(q, i) USING (i)
+            ) * CASE WHEN metadata->>'type' = 'appendix' THEN 0.8 ELSE 1 END AS score
+     FROM rag_documents
+     WHERE collection = $1
+     ORDER BY score DESC NULLS LAST
+     LIMIT $3`,
+    [bookSlug, questionVector, TOP_K]
   );
-  if (result.rows.length === 0) return [];
 
-  return result.rows
-    .map((row: { content: string; metadata: { chapterTitle?: string; type?: string }; embedding: number[] }) => {
-      const rawScore = cosineSimilarity(questionVector, row.embedding);
-      const penalty = row.metadata?.type === 'appendix' ? 0.8 : 1.0;
-      return {
-        content: row.content,
-        chapterTitle: row.metadata?.chapterTitle || '未知章节',
-        score: rawScore * penalty,
-      };
-    })
-    .sort((a: { score: number }, b: { score: number }) => b.score - a.score)
-    .slice(0, TOP_K);
+  return result.rows.map((row: { content: string; chapterTitle: string; score: number }) => ({
+    content: row.content,
+    chapterTitle: row.chapterTitle,
+    score: Number(row.score) || 0,
+  }));
 }
 
 // ─── 对外接口 ──────────────────────────────────────────────────────────────────
