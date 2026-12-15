@@ -63,7 +63,12 @@ function toSummary(row: Record<string, unknown>): BookSummary {
 
 const CHAPTER_SQL = `select id, book_id, chapter_index, part_index, part_count, title, content, scan_status
   from chronicle_chapters
-  where book_id = $1`;
+  where book_id = $1
+  order by chapter_index, part_index`;
+
+function byChapterOrder(a: Record<string, unknown>, b: Record<string, unknown>): number {
+  return num(a.chapter_index) - num(b.chapter_index) || num(a.part_index) - num(b.part_index);
+}
 
 export function createChronicleStore(query: QueryFn): ChronicleStore {
   return {
@@ -135,7 +140,8 @@ export function createChronicleStore(query: QueryFn): ChronicleStore {
       for (const job of running.rows) {
         const bookId = text(job.book_id);
         const loaded = await query(CHAPTER_SQL, [bookId]);
-        const scans: ChapterScan[] = loaded.rows.map(row => ({
+        const rows = [...loaded.rows].sort(byChapterOrder);
+        const scans: ChapterScan[] = rows.map(row => ({
           chapterIndex: num(row.chapter_index),
           partIndex: num(row.part_index),
           partCount: num(row.part_count),
@@ -150,7 +156,7 @@ export function createChronicleStore(query: QueryFn): ChronicleStore {
           if (next.done && !previous.done) {
             cursorChapter = next.chapterIndex;
             cursorPart = next.partIndex;
-            await query(`update chronicle_chapters set scan_status = $1 where id = $2`, ['done', loaded.rows[i].id]);
+            await query(`update chronicle_chapters set scan_status = $1 where id = $2`, ['done', rows[i].id]);
           }
         }
         await query(`update chronicle_books set scanned_through = $1, status = $2 where id = $3`, [

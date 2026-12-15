@@ -4,7 +4,7 @@ import { createChronicleStore } from './store';
 
 type Row = Record<string, unknown>;
 
-function memoryQuery() {
+function memoryQuery(options?: { reverseChapters?: boolean }) {
   const books: Row[] = [];
   const chapters: Row[] = [];
   const jobs: Row[] = [];
@@ -70,9 +70,12 @@ function memoryQuery() {
       return { rows: jobs.filter(row => row.status === 'running').map(row => ({ ...row })) };
     }
     if (q.includes('from chronicle_chapters')) {
-      const rows = chapters
-        .filter(row => row.book_id === params[0])
-        .sort((a, b) => Number(a.chapter_index) - Number(b.chapter_index) || Number(a.part_index) - Number(b.part_index));
+      const rows = chapters.filter(row => row.book_id === params[0]);
+      rows.sort((a, b) =>
+        options?.reverseChapters
+          ? Number(b.chapter_index) - Number(a.chapter_index) || Number(a.part_index) - Number(b.part_index)
+          : Number(a.chapter_index) - Number(b.chapter_index) || Number(a.part_index) - Number(b.part_index)
+      );
       return { rows: rows.map(row => ({ ...row })) };
     }
     if (q.includes('from chronicle_books')) {
@@ -100,6 +103,22 @@ test('创建的书只对同一设备可见，并按段推进', async () => {
   const mine = await store.listBooks({ userId: null, deviceId: 'device-a' });
   assert.equal(mine.length, 1);
   assert.equal(mine[0].scannedThrough, -1);
+
+  await store.advanceRunningJobs();
+  await store.advanceRunningJobs();
+  const detail = await store.getBook(created.bookId, { userId: null, deviceId: 'device-a' });
+  assert.equal(detail?.scannedThrough, 0);
+  assert.equal(detail?.status, 'reading');
+});
+
+test('章节返回顺序颠倒时仍按章节顺序推进', async () => {
+  const store = createChronicleStore(memoryQuery({ reverseChapters: true }));
+  const created = await store.createBook({
+    title: '短书',
+    text: `第1章 长章\n${'字'.repeat(6001)}\n\n第2章 尾\n完。`,
+    userId: null,
+    deviceId: 'device-a',
+  });
 
   await store.advanceRunningJobs();
   await store.advanceRunningJobs();
