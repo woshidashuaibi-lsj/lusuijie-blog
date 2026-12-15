@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node src/index.ts"
+    "dev": "ts-node src/index.ts",
+    "test": "node -r ts-node/register --test src/chronicle/split.test.ts src/chronicle/progress.test.ts"
   },
   "dependencies": {
     "@langchain/core": "^1.1.38",
