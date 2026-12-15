@@ -20,6 +20,7 @@
 
 import type { NovelProject } from '@/types/novel';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
+import { BASE_PATH, SITE_URL } from '@/lib/site';
 
 // ── Supabase 客户端（懒初始化，仅在浏览器环境）────────────────────────────────
 
@@ -94,15 +95,15 @@ export async function onAuthStateChange(callback: (user: User | null) => void) {
 
 /**
  * 发起 GitHub OAuth 登录
- * 登录成功后跳回 /book/create/
+ * 登录成功后跳回创造世界页。GitHub Pages 带有 /lusuijie-blog 前缀。
  */
 export async function signInWithGitHub(): Promise<void> {
   const supabase = await waitForSupabase();
   if (!supabase) return;
 
   const redirectTo = typeof window !== 'undefined'
-    ? `${window.location.origin}/book/create/`
-    : 'https://lusuijie.com.cn/book/create/';
+    ? `${window.location.origin}${BASE_PATH}/book/create/`
+    : `${SITE_URL}/book/create/`;
 
   await supabase.auth.signInWithOAuth({
     provider: 'github',
