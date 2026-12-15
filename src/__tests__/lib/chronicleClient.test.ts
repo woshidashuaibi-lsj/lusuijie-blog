@@ -1,11 +1,32 @@
-class Storage {
-  store = new Map<string, string>();
-  getItem(k: string) { return this.store.get(k) ?? null }
-  setItem(k: string, v: string) { this.store.set(k, v) }
-  clear() { this.store.clear() }
+class MemoryStorage implements Storage {
+  private store = new Map<string, string>();
+
+  get length(): number {
+    return this.store.size;
+  }
+
+  key(index: number): string | null {
+    return Array.from(this.store.keys())[index] ?? null;
+  }
+
+  getItem(k: string): string | null {
+    return this.store.get(k) ?? null;
+  }
+
+  setItem(k: string, v: string): void {
+    this.store.set(k, v);
+  }
+
+  removeItem(k: string): void {
+    this.store.delete(k);
+  }
+
+  clear(): void {
+    this.store.clear();
+  }
 }
 
-globalThis.localStorage = new Storage() as unknown as Storage;
+globalThis.localStorage = new MemoryStorage();
 
 import { chronicleIdentity, chronicleHeaders } from '@/lib/chronicleClient';
 
