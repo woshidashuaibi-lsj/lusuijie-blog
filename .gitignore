@@ -38,4 +38,8 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# local worktrees and agent progress
+.worktrees/
+.superpowers/
 next-env.d.ts
