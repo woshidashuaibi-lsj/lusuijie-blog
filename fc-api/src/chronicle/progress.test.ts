@@ -37,3 +37,17 @@ test('全部完成后进度到最后一章', () => {
   }
   assert.equal(scannedThrough, 1);
 });
+
+test('后面的章已完成时，前面的章未完成则进度仍是 -1', () => {
+  const parts: ChapterScan[] = [
+    { chapterIndex: 0, partIndex: 0, partCount: 2, done: false },
+    { chapterIndex: 0, partIndex: 1, partCount: 2, done: false },
+    { chapterIndex: 1, partIndex: 0, partCount: 1, done: true },
+  ];
+  const step = markNextPart(parts);
+  assert.equal(step.scannedThrough, -1);
+  assert.equal(step.complete, false);
+  assert.equal(step.parts[0].done, true);
+  assert.equal(step.parts[1].done, false);
+  assert.equal(step.parts[2].done, true);
+});
