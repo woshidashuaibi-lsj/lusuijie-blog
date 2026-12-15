@@ -33,3 +33,11 @@ create table if not exists chronicle_jobs (
 
 create index if not exists chronicle_books_user_idx on chronicle_books(owner_user_id);
 create index if not exists chronicle_books_device_idx on chronicle_books(owner_device_id);
+
+alter table chronicle_books enable row level security;
+alter table chronicle_chapters enable row level security;
+alter table chronicle_jobs enable row level security;
+
+revoke all privileges on table chronicle_books from anon, authenticated;
+revoke all privileges on table chronicle_chapters from anon, authenticated;
+revoke all privileges on table chronicle_jobs from anon, authenticated;
