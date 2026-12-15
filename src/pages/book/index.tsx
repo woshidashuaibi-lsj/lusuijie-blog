@@ -751,6 +751,7 @@ export default function BookListPage() {
           })}
 
           {NODE_API_ENABLED && (
+          <>
           <div
             className={styles.bookHintItem}
             style={{
@@ -763,6 +764,19 @@ export default function BookListPage() {
             <span style={{ color: '#f59e0b' }}>✦</span>
             <span style={{ color: '#fbbf24', fontWeight: 700 }}>创造世界</span>
           </div>
+          <div
+            className={styles.bookHintItem}
+            style={{
+              borderColor: '#34d399',
+              background: 'rgba(52, 211, 153, 0.06)',
+              cursor: 'pointer',
+            }}
+            onClick={() => router.push('/book/chronicle')}
+          >
+            <span style={{ color: '#34d399' }}>✦</span>
+            <span style={{ color: '#34d399', fontWeight: 700 }}>人物志</span>
+          </div>
+          </>
           )}
         </div>
 

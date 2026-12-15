@@ -44,7 +44,7 @@ app.use(cors({
     }
   },
   methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-device-id', 'x-user-id'],
 }));
 
 // 提高 body 限制：分镜请求会携带角色标准像 URL + 场景参考图 URL（base64 data URL 可能较大）

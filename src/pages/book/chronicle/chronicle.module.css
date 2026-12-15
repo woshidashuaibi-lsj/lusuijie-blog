@@ -1,0 +1,161 @@
+.page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a0f1e 0%, #0d1424 60%, #060c1a 100%);
+  color: #e2e8f0;
+  font-family: "LXGW WenKai Lite", "Noto Serif SC", serif;
+  padding: 6rem 1.25rem 3rem;
+}
+
+.content {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.8rem;
+  letter-spacing: 0.18em;
+  color: #34d399;
+}
+
+.back {
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.back:hover {
+  color: #fff;
+}
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 1.15rem;
+  margin-bottom: 1.5rem;
+  border: 1px dashed rgba(52, 211, 153, 0.45);
+  border-radius: 16px;
+  background: rgba(52, 211, 153, 0.05);
+}
+
+.label {
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.25);
+  color: #e2e8f0;
+  font: inherit;
+}
+
+.file {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  text-decoration: none;
+}
+
+.row:hover {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.bookTitle {
+  font-size: 1.05rem;
+}
+
+.meta {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.empty {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.error {
+  color: #fca5a5;
+  margin: 0.4rem 0 0;
+}
+
+.progress {
+  margin: 0 0 1.25rem;
+  font-size: 1.15rem;
+  color: #a7f3d0;
+}
+
+.status {
+  margin: 0 0 1.25rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tab {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabActive {
+  border-color: #34d399;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.08);
+}
+
+.panel {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.7;
+}
+
+.chapters {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.chapters li + li {
+  margin-top: 0.35rem;
+}

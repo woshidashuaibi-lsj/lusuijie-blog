@@ -1,0 +1,78 @@
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE || '';
+
+export interface ChronicleIdentity {
+  deviceId: string;
+  userId: string | null;
+}
+
+export interface ChronicleBookSummary {
+  id: string;
+  title: string;
+  status: string;
+  chapterCount: number;
+  scannedThrough: number;
+}
+
+export interface ChronicleChapter {
+  id: string;
+  chapterIndex: number;
+  partIndex: number;
+  partCount: number;
+  title: string;
+  content: string;
+  scanStatus: string;
+}
+
+export interface ChronicleBookDetail extends ChronicleBookSummary {
+  chapters: ChronicleChapter[];
+}
+
+export function chronicleIdentity(): ChronicleIdentity {
+  const key = 'chronicle_device_id';
+  const existing = globalThis.localStorage.getItem(key);
+  const deviceId = existing || crypto.randomUUID();
+  if (!existing) globalThis.localStorage.setItem(key, deviceId);
+  return { deviceId, userId: null };
+}
+
+export function chronicleHeaders(identity: ChronicleIdentity): Record<string, string> {
+  const headers: Record<string, string> = { 'x-device-id': identity.deviceId };
+  if (identity.userId) headers['x-user-id'] = identity.userId;
+  return headers;
+}
+
+async function chronicleFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  const identityHeaders = chronicleHeaders(chronicleIdentity());
+  for (const [key, value] of Object.entries(identityHeaders)) {
+    headers.set(key, value);
+  }
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  if (!res.ok) {
+    let message = `请求失败 ${res.status}`;
+    try {
+      const body = await res.json() as { message?: string };
+      if (body.message) message = body.message;
+    } catch {
+      // 响应体不是 JSON 时保留状态码说明
+    }
+    throw new Error(message);
+  }
+  return res.json() as Promise<T>;
+}
+
+export function listChronicleBooks(): Promise<ChronicleBookSummary[]> {
+  return chronicleFetch<ChronicleBookSummary[]>('/api/chronicle/books');
+}
+
+export function createChronicleBook(input: { title: string; text: string }): Promise<{ bookId: string; chapterCount: number }> {
+  return chronicleFetch<{ bookId: string; chapterCount: number }>('/api/chronicle/books', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title: input.title, text: input.text }),
+  });
+}
+
+export function getChronicleBook(id: string): Promise<ChronicleBookDetail> {
+  return chronicleFetch<ChronicleBookDetail>(`/api/chronicle/books/${encodeURIComponent(id)}`);
+}
