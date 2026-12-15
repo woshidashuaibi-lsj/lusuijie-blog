@@ -13,9 +13,12 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
+import { Pool } from 'pg';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 import { query, queryStream, buildVectorStore, extractPersona, getPersonaStatus } from './lib/rag';
 import { callLLM, callLLMStream } from './lib/llm';
+import { createChronicleRouter, startChronicleWorker } from './chronicle/routes';
+import { createChronicleStore, type QueryFn } from './chronicle/store';
 
 const app = express();
 
@@ -46,6 +49,17 @@ app.use(cors({
 
 // 提高 body 限制：分镜请求会携带角色标准像 URL + 场景参考图 URL（base64 data URL 可能较大）
 app.use(express.json({ limit: '20mb' }));
+
+const chroniclePool = new Pool({
+  connectionString: process.env.SUPABASE_DB_URL,
+  ssl: { rejectUnauthorized: false },
+});
+const pgQuery: QueryFn = async (sql, params) => {
+  const result = await chroniclePool.query(sql, params);
+  return { rows: result.rows };
+};
+const chronicleStore = createChronicleStore(pgQuery);
+app.use(createChronicleRouter(chronicleStore));
 
 // 健康检查
 app.get('/health', (_req: Request, res: Response) => {
@@ -1494,6 +1508,7 @@ ${sample}`;
 
 // 启动本地服务（本地开发用）
 if (require.main === module) {
+  startChronicleWorker(chronicleStore);
   const PORT = process.env.PORT || 3001;
   app.listen(PORT, () => {
     console.log(`FC API 服务运行在 http://localhost:${PORT}`);
