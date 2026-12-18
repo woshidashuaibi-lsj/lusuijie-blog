@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Navigation from '@/components/Navigation';
 import {
   createChronicleBook,
+  createChronicleEpub,
   listChronicleBooks,
   type ChronicleBookSummary,
 } from '@/lib/chronicleClient';
@@ -34,9 +35,13 @@ export default function ChronicleIndexPage() {
     setUploading(true);
     setError('');
     try {
-      const text = await file.text();
-      const bookTitle = title.trim() || file.name.replace(/\.txt$/i, '') || '未命名小说';
-      const created = await createChronicleBook({ title: bookTitle, text });
+      const bookTitle = title.trim();
+      const created = /\.epub$/i.test(file.name)
+        ? await createChronicleEpub({ title: bookTitle, filename: file.name, file })
+        : await createChronicleBook({
+          title: bookTitle || file.name.replace(/\.txt$/i, '') || '未命名小说',
+          text: await file.text(),
+        });
       router.push(`/book/chronicle/workbench?book=${created.bookId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : '上传失败');
@@ -66,12 +71,12 @@ export default function ChronicleIndexPage() {
               onChange={event => setTitle(event.target.value)}
               placeholder="不填则使用文件名"
             />
-            <label className={styles.label} htmlFor="chronicle-file">上传 .txt</label>
+            <label className={styles.label} htmlFor="chronicle-file">上传 txt 或 epub</label>
             <input
               id="chronicle-file"
               className={styles.file}
               type="file"
-              accept=".txt,text/plain"
+              accept=".txt,.epub,text/plain,application/epub+zip"
               disabled={uploading}
               onChange={event => {
                 const file = event.target.files?.[0];
@@ -83,7 +88,7 @@ export default function ChronicleIndexPage() {
           {error ? <p className={styles.error}>{error}</p> : null}
 
           {books.length === 0 ? (
-            <p className={styles.empty}>还没有书。上传一段 txt 后，这里会列出阅读进度。</p>
+            <p className={styles.empty}>还没有书。上传 txt 或 epub 后，这里会列出阅读进度。</p>
           ) : (
             <div className={styles.list}>
               {books.map(book => (

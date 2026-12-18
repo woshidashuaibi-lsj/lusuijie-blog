@@ -81,11 +81,29 @@ export function createChronicleStore(query: QueryFn): ChronicleStore {
          values ($1, $2, $3, $4, $5, $6, $7)`,
         [bookId, input.userId, input.deviceId, input.title, 'reading', chapterCount, -1]
       );
-      for (const part of parts) {
+      const batchSize = 40;
+      for (let offset = 0; offset < parts.length; offset += batchSize) {
+        const batch = parts.slice(offset, offset + batchSize);
+        const values: string[] = [];
+        const params: unknown[] = [];
+        batch.forEach((part, index) => {
+          const base = index * 8;
+          values.push(`($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8})`);
+          params.push(
+            randomUUID(),
+            bookId,
+            part.chapterIndex,
+            part.partIndex,
+            part.partCount,
+            part.title,
+            part.content,
+            'pending',
+          );
+        });
         await query(
           `insert into chronicle_chapters (id, book_id, chapter_index, part_index, part_count, title, content, scan_status)
-           values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-          [randomUUID(), bookId, part.chapterIndex, part.partIndex, part.partCount, part.title, part.content, 'pending']
+           values ${values.join(', ')}`,
+          params,
         );
       }
       await query(

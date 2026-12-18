@@ -73,6 +73,18 @@ export function createChronicleBook(input: { title: string; text: string }): Pro
   });
 }
 
+export function createChronicleEpub(input: { title: string; filename: string; file: Blob }): Promise<{ bookId: string; chapterCount: number }> {
+  const params = new URLSearchParams();
+  if (input.title.trim()) params.set('title', input.title.trim());
+  if (input.filename.trim()) params.set('filename', input.filename.trim());
+  const query = params.toString();
+  return chronicleFetch<{ bookId: string; chapterCount: number }>(`/api/chronicle/books${query ? `?${query}` : ''}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/epub+zip' },
+    body: input.file,
+  });
+}
+
 export function getChronicleBook(id: string): Promise<ChronicleBookDetail> {
   return chronicleFetch<ChronicleBookDetail>(`/api/chronicle/books/${encodeURIComponent(id)}`);
 }

@@ -22,16 +22,18 @@ export function memoryQuery(options?: { reverseChapters?: boolean }): QueryFn {
       return { rows: [] };
     }
     if (q.includes('insert into chronicle_chapters')) {
-      chapters.push({
-        id: params[0],
-        book_id: params[1],
-        chapter_index: params[2],
-        part_index: params[3],
-        part_count: params[4],
-        title: params[5],
-        content: params[6],
-        scan_status: params[7],
-      });
+      for (let index = 0; index < params.length; index += 8) {
+        chapters.push({
+          id: params[index],
+          book_id: params[index + 1],
+          chapter_index: params[index + 2],
+          part_index: params[index + 3],
+          part_count: params[index + 4],
+          title: params[index + 5],
+          content: params[index + 6],
+          scan_status: params[index + 7],
+        });
+      }
       return { rows: [] };
     }
     if (q.includes('insert into chronicle_jobs')) {
