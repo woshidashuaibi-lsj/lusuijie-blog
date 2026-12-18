@@ -85,6 +85,62 @@ export function createChronicleEpub(input: { title: string; filename: string; fi
   });
 }
 
+export interface ChroniclePersonButton {
+  id: string;
+  name: string;
+  branch: string;
+  roleLine: string;
+  coverage: string;
+}
+
+export interface ChroniclePersonEvent {
+  id: string;
+  chapterIndex: number;
+  chapterTitle: string;
+  summary: string;
+  quote: string;
+  timeLabel: string;
+  place: string;
+  narrative: string;
+}
+
+export interface ChroniclePersonKin {
+  personId: string;
+  name: string;
+  label: string;
+}
+
+export interface ChroniclePerson {
+  id: string;
+  name: string;
+  branch: string;
+  generation: string;
+  roleLine: string;
+  coverage: string;
+  events: ChroniclePersonEvent[];
+  kin: ChroniclePersonKin[];
+}
+
 export function getChronicleBook(id: string): Promise<ChronicleBookDetail> {
   return chronicleFetch<ChronicleBookDetail>(`/api/chronicle/books/${encodeURIComponent(id)}`);
+}
+
+export function listChroniclePeople(bookId: string): Promise<ChroniclePersonButton[]> {
+  return chronicleFetch<ChroniclePersonButton[]>(`/api/chronicle/books/${encodeURIComponent(bookId)}/people`);
+}
+
+export function locateChronicleName(bookId: string, name: string): Promise<{ personId: string | null; count: number }> {
+  return chronicleFetch(`/api/chronicle/books/${encodeURIComponent(bookId)}/locate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+}
+
+export function getChroniclePerson(bookId: string, personId: string): Promise<ChroniclePerson> {
+  return chronicleFetch(`/api/chronicle/books/${encodeURIComponent(bookId)}/people/${encodeURIComponent(personId)}`);
+}
+
+export function retryChronicleBook(bookId: string): Promise<{ ok: boolean }> {
+  return chronicleFetch(`/api/chronicle/books/${encodeURIComponent(bookId)}/retry`, { method: 'POST' });
 }

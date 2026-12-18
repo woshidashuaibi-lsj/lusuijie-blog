@@ -20,7 +20,7 @@ export function markNextPart(parts: ChapterScan[]): {
   };
 }
 
-function sequentialThrough(parts: ChapterScan[]): number {
+export function sequentialThrough(parts: ChapterScan[]): number {
   const chapters = [...new Set(parts.map(part => part.chapterIndex))].sort((a, b) => a - b);
   let through = -1;
   for (const chapterIndex of chapters) {

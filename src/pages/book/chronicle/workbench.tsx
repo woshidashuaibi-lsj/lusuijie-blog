@@ -3,7 +3,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import Navigation from '@/components/Navigation';
-import { getChronicleBook, type ChronicleBookDetail } from '@/lib/chronicleClient';
+import {
+  getChronicleBook,
+  listChroniclePeople,
+  locateChronicleName,
+  retryChronicleBook,
+  type ChronicleBookDetail,
+  type ChroniclePersonButton,
+} from '@/lib/chronicleClient';
 import styles from './chronicle.module.css';
 
 type Tab = 'people' | 'family' | 'story';
@@ -19,7 +26,7 @@ function chapterTitles(book: ChronicleBookDetail): string[] {
   const titles: string[] = [];
   const ordered = [...book.chapters].sort((a, b) => a.chapterIndex - b.chapterIndex || a.partIndex - b.partIndex);
   for (const chapter of ordered) {
-    if (seen.has(chapter.chapterIndex)) continue;
+    if (chapter.scanStatus !== 'failed' || seen.has(chapter.chapterIndex)) continue;
     seen.add(chapter.chapterIndex);
     titles.push(chapter.title);
   }
@@ -30,6 +37,8 @@ export default function ChronicleWorkbenchPage() {
   const router = useRouter();
   const bookId = router.isReady && typeof router.query.book === 'string' ? router.query.book : '';
   const [book, setBook] = useState<ChronicleBookDetail | null>(null);
+  const [people, setPeople] = useState<ChroniclePersonButton[]>([]);
+  const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [tab, setTab] = useState<Tab>('people');
 
@@ -41,8 +50,10 @@ export default function ChronicleWorkbenchPage() {
     const load = async () => {
       try {
         const detail = await getChronicleBook(bookId);
+        const found = await listChroniclePeople(bookId);
         if (stopped) return detail.status;
         setBook(detail);
+        setPeople(found);
         setError('');
         return detail.status;
       } catch (err) {
@@ -75,6 +86,22 @@ export default function ChronicleWorkbenchPage() {
   }, [router.isReady, bookId]);
 
   const reached = book ? reachedChapter(book.scannedThrough) : 0;
+  const failedTitles = book ? chapterTitles(book) : [];
+
+  const onLocate = async () => {
+    if (!bookId || !name.trim()) return;
+    setError('');
+    try {
+      const located = await locateChronicleName(bookId, name.trim());
+      if (located.personId) {
+        await router.push(`/book/chronicle/person?book=${bookId}&person=${located.personId}`);
+        return;
+      }
+      setError(located.count > 0 ? `已把包含「${name.trim()}」的 ${located.count} 段提前阅读` : '还没有找到这个名字');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '定位失败');
+    }
+  };
 
   return (
     <>
@@ -107,12 +134,41 @@ export default function ChronicleWorkbenchPage() {
 
           {tab === 'people' ? (
             <div className={styles.panel}>
-              {book && chapterTitles(book).length > 0 ? (
-                <ol className={styles.chapters}>
-                  {chapterTitles(book).map((title, index) => <li key={`${index}-${title}`}>{title}</li>)}
-                </ol>
+              <form className={styles.search} onSubmit={event => { event.preventDefault(); void onLocate(); }}>
+                <input
+                  className={styles.input}
+                  value={name}
+                  onChange={event => setName(event.target.value)}
+                  placeholder="输入人名"
+                />
+                <button className={styles.action} type="submit">查找</button>
+              </form>
+              {book?.status === 'failed' ? (
+                <button
+                  className={styles.action}
+                  type="button"
+                  onClick={() => { void retryChronicleBook(bookId).then(() => setError('')); }}
+                >
+                  重试失败的章节
+                </button>
+              ) : null}
+              {failedTitles.length > 0 ? <p className={styles.error}>失败章节：{failedTitles.join('、')}</p> : null}
+              {people.length > 0 ? (
+                <div className={styles.people}>
+                  {people.map(person => (
+                    <Link
+                      key={person.id}
+                      className={styles.person}
+                      href={`/book/chronicle/person?book=${bookId}&person=${person.id}`}
+                    >
+                      <span className={styles.personName}>{person.name}</span>
+                      <span className={styles.meta}>{[person.branch, person.roleLine].filter(Boolean).join(' · ')}</span>
+                      <span className={styles.meta}>{person.coverage}</span>
+                    </Link>
+                  ))}
+                </div>
               ) : (
-                <p className={styles.empty}>章节还没读出来。</p>
+                <p className={styles.empty}>还没有识别到人物。后台正在按章节阅读。</p>
               )}
             </div>
           ) : null}

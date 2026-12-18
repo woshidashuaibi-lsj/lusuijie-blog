@@ -159,3 +159,54 @@
 .chapters li + li {
   margin-top: 0.35rem;
 }
+
+.search {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.action {
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.12);
+  color: #a7f3d0;
+  border-radius: 10px;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: inherit;
+  text-decoration: none;
+}
+
+.person:hover {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.personName {
+  font-size: 1.05rem;
+}
+
+.quote {
+  margin: 0.35rem 0 0;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.narrative {
+  margin: 0.45rem 0 0;
+}

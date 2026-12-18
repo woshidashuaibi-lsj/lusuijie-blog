@@ -18,6 +18,7 @@ import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 import { query, queryStream, buildVectorStore, extractPersona, getPersonaStatus } from './lib/rag';
 import { callLLM, callLLMStream } from './lib/llm';
 import { createChronicleRouter, startChronicleWorker } from './chronicle/routes';
+import { createGatewayScanner } from './chronicle/scanner';
 import { createChronicleStore, type QueryFn } from './chronicle/store';
 
 const app = express();
@@ -58,7 +59,7 @@ const pgQuery: QueryFn = async (sql, params) => {
   const result = await chroniclePool.query(sql, params);
   return { rows: result.rows };
 };
-const chronicleStore = createChronicleStore(pgQuery);
+const chronicleStore = createChronicleStore(pgQuery, createGatewayScanner());
 app.use(createChronicleRouter(chronicleStore));
 
 // 健康检查

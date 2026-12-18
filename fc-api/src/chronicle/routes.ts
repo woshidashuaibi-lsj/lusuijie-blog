@@ -118,6 +118,87 @@ export function createChronicleRouter(store: ChronicleStore): Router {
     },
   );
 
+  router.get('/api/chronicle/books/:id/people', async (req, res) => {
+    const identity = readIdentity(req);
+    if (!identity) {
+      rejectMissingIdentity(res);
+      return;
+    }
+    try {
+      const people = await store.listPeople(req.params.id, identity);
+      if (!people) {
+        res.status(404).json({ message: '找不到这本书' });
+        return;
+      }
+      res.json(people);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: '读取人物失败' });
+    }
+  });
+
+  router.get('/api/chronicle/books/:id/people/:personId', async (req, res) => {
+    const identity = readIdentity(req);
+    if (!identity) {
+      rejectMissingIdentity(res);
+      return;
+    }
+    try {
+      const person = await store.getPerson(req.params.id, req.params.personId, identity);
+      if (!person) {
+        res.status(404).json({ message: '找不到这个人' });
+        return;
+      }
+      res.json(person);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: '读取生平失败' });
+    }
+  });
+
+  router.post('/api/chronicle/books/:id/locate', async (req, res) => {
+    const identity = readIdentity(req);
+    if (!identity) {
+      rejectMissingIdentity(res);
+      return;
+    }
+    const name = (req.body as { name?: unknown } | undefined)?.name;
+    if (typeof name !== 'string' || name.trim().length === 0) {
+      res.status(400).json({ message: '缺少人名' });
+      return;
+    }
+    try {
+      const located = await store.locateName(req.params.id, name, identity);
+      if (!located) {
+        res.status(404).json({ message: '找不到这本书' });
+        return;
+      }
+      res.json(located);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: '定位失败' });
+    }
+  });
+
+  router.post('/api/chronicle/books/:id/retry', async (req, res) => {
+    const identity = readIdentity(req);
+    if (!identity) {
+      rejectMissingIdentity(res);
+      return;
+    }
+    try {
+      const ok = await store.retryBook(req.params.id, identity);
+      if (!ok) {
+        res.status(404).json({ message: '找不到这本书' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: '重试失败' });
+    }
+  });
+
   router.get('/api/chronicle/books/:id', async (req, res) => {
     const identity = readIdentity(req);
     if (!identity) {
