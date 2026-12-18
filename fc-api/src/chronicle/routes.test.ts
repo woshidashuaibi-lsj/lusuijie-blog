@@ -90,7 +90,6 @@ test('空正文返回 400，超限思路由字节数决定', async () => {
     const epubBook = await epubDetail.json() as { title: string; chapters: { title: string; content: string }[] };
     assert.equal(epubBook.title, '自定书名');
     assert.deepEqual(epubBook.chapters.map(chapter => chapter.title), ['第一章 绯红', '第二章 情况']);
-    assert.match(epubBook.chapters[0].content, /看见&记住了/);
 
     const titledByBook = await fetch(`http://127.0.0.1:${port}/api/chronicle/books?filename=${encodeURIComponent('备用.epub')}`, {
       method: 'POST',

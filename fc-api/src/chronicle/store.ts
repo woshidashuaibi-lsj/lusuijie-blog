@@ -61,7 +61,7 @@ function toSummary(row: Record<string, unknown>): BookSummary {
   };
 }
 
-const CHAPTER_SQL = `select id, book_id, chapter_index, part_index, part_count, title, content, scan_status
+const CHAPTER_SQL = `select id, book_id, chapter_index, part_index, part_count, title, scan_status
   from chronicle_chapters
   where book_id = $1
   order by chapter_index, part_index`;
@@ -142,7 +142,7 @@ export function createChronicleStore(query: QueryFn): ChronicleStore {
           partIndex: num(chapter.part_index),
           partCount: num(chapter.part_count),
           title: text(chapter.title),
-          content: text(chapter.content),
+          content: '',
           scanStatus: text(chapter.scan_status),
         })),
       };

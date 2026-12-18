@@ -141,9 +141,14 @@ export function createChronicleRouter(store: ChronicleStore): Router {
 }
 
 export function startChronicleWorker(store: ChronicleStore): void {
+  let busy = false;
   const timer = setInterval(() => {
+    if (busy) return;
+    busy = true;
     store.advanceRunningJobs().catch(error => {
       console.error(error);
+    }).finally(() => {
+      busy = false;
     });
   }, 5000);
   timer.unref();
